@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  done
+  cancelled
+}
+
+enum OrderStatus {
+  pending
+  paid
+  done
+}
+
+enum PaymentMethod {
+  online
+  offline
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  bookings  Booking[]
+  orders    Order[]
+  rewards   UserReward[]
+}
+
+model Service {
+  id       String @id @default(uuid())
+  name     String
+  price    Int
+  duration Int
+
+  bookings Booking[]
+}
+
+model Booking {
+  id        String        @id @default(uuid())
+  userId    String
+  serviceId String
+  date      DateTime
+  status    BookingStatus
+  createdAt DateTime      @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  service Service @relation(fields: [serviceId], references: [id])
+}
+
+model Product {
+  id        String @id @default(uuid())
+  name      String
+  price     Int
+  stock     Int
+  image     String?
+  createdAt DateTime @default(now())
+
+  orderItems OrderItem[]
+}
+
+model Order {
+  id        String        @id @default(uuid())
+  userId    String
+  total     Int
+  status    OrderStatus
+  payment   PaymentMethod
+  createdAt DateTime      @default(now())
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+}
+
+model OrderItem {
+  id        String @id @default(uuid())
+  orderId   String
+  productId String
+  qty       Int
+  price     Int
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Reward {
+  id             String @id @default(uuid())
+  name           String
+  pointsRequired Int
+  type           String
+
+  users UserReward[]
+}
+
+model UserReward {
+  id       String @id @default(uuid())
+  userId   String
+  rewardId String
+  status   String
+
+  user   User   @relation(fields: [userId], references: [id])
+  reward Reward @relation(fields: [rewardId], references: [id])
+}
