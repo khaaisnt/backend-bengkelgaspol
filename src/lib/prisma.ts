@@ -11,7 +11,6 @@ const normalizedDatabaseUrl = env.DATABASE_URL.trim().replace(
   "mariadb://",
 );
 
-// MariaDB parser rejects empty-password marker like user:@host; normalize to user@host.
 const sanitizedDatabaseUrl = normalizedDatabaseUrl.replace(
   /^(mariadb:\/\/[^:/?#]+):@/i,
   "$1@",

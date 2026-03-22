@@ -8,9 +8,11 @@ if (!env_1.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is not set. Please check your .env file.");
 }
 const normalizedDatabaseUrl = env_1.env.DATABASE_URL.trim().replace(/^mysql:\/\//i, "mariadb://");
+// MariaDB parser rejects empty-password marker like user:@host; normalize to user@host.
+const sanitizedDatabaseUrl = normalizedDatabaseUrl.replace(/^(mariadb:\/\/[^:/?#]+):@/i, "$1@");
 let adapter;
 try {
-    adapter = new adapter_mariadb_1.PrismaMariaDb(normalizedDatabaseUrl);
+    adapter = new adapter_mariadb_1.PrismaMariaDb(sanitizedDatabaseUrl);
 }
 catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

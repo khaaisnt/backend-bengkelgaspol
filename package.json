@@ -20,6 +20,7 @@
   "scripts": {
     "dev": "nodemon --watch src --ext ts,d.ts --exec ts-node --files src/server.ts",
     "dev:fast": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "prebuild": "prisma generate",
     "build": "tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
