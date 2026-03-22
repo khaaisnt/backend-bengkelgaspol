@@ -6,24 +6,14 @@ if (!env.DATABASE_URL) {
   throw new Error("DATABASE_URL is not set. Please check your .env file.");
 }
 
-const normalizedDatabaseUrl = env.DATABASE_URL.trim().replace(
-  /^mysql:\/\//i,
-  "mariadb://",
-);
-
-const sanitizedDatabaseUrl = normalizedDatabaseUrl.replace(
-  /^(mariadb:\/\/[^:/?#]+):@/i,
-  "$1@",
-);
-
 let adapter: PrismaMariaDb;
 
 try {
-  adapter = new PrismaMariaDb(sanitizedDatabaseUrl);
+  adapter = new PrismaMariaDb(env.DATABASE_URL.trim());
 } catch (error) {
   const message = error instanceof Error ? error.message : "Unknown error";
   throw new Error(
-    `Invalid DATABASE_URL for MariaDB adapter. Use format mariadb://user:password@host:port/database. Details: ${message}`,
+    `Invalid DATABASE_URL for MySQL connection. Use format mysql://user:password@host:port/database. Details: ${message}`,
   );
 }
 
